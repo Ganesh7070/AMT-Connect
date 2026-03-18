@@ -18,6 +18,9 @@ public class UsermanagementService {
     @Autowired
     private UserRepository userRepository;
 
+    @Autowired
+    private org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
+
     // ═══════════════════════════════════════════════════
     // CREATE USER
     // ═══════════════════════════════════════════════════
@@ -52,7 +55,7 @@ public class UsermanagementService {
         user.setUserID(request.getUserID());
         user.setName(request.getName());
         user.setEmail(request.getEmail());
-        user.setPassword(request.getPassword());
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setRole(request.getRole());
         user.setDistrict(request.getDistrict());
         user.setTaluka(request.getTaluka());
@@ -148,6 +151,31 @@ public class UsermanagementService {
         User target = findUser(targetUserId);
         target.setRole(newRole);
         return UserResponse.from(userRepository.save(target));
+    }
+
+    // ═══════════════════════════════════════════════════
+    // DELETE USER
+    // ═══════════════════════════════════════════════════
+
+    public void deleteUser(Long targetUserId, Long requesterId) {
+        User requester = findUser(requesterId);
+
+        if (requester.getRole() != Role.SYSTEM_ADMINISTRATOR) {
+            throw new RuntimeException(
+                "Access Denied: Only System Administrator can delete users"
+            );
+        }
+
+        User target = findUser(targetUserId);
+
+        // Cannot delete yourself
+        if (target.getUserID().equals(requesterId)) {
+            throw new RuntimeException(
+                "You cannot delete your own account"
+            );
+        }
+
+        userRepository.delete(target);
     }
 
     // ═══════════════════════════════════════════════════

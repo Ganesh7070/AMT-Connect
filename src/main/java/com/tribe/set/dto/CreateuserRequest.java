@@ -30,7 +30,14 @@ public class CreateuserRequest {
     private String taluka;
     private String village;
 
+    @NotNull(message = "Requester ID is required")
+    private Long requesterId;
+
     // ─── Getters ───
+
+    public Long getRequesterId() {
+        return requesterId;
+    }
 
     public Long getUserID() {
         return userID;
@@ -97,4 +104,6 @@ public class CreateuserRequest {
     public void setVillage(String village) {
         this.village = village;
     }
+
+    public void setRequesterId(Long requesterId) { this.requesterId = requesterId; } 
 }
